@@ -1,0 +1,22 @@
+baseURL = 'https://jiazhanhe.github.io/'
+title = 'Zhanhe Jia'
+hasCJKLanguage = true
+disableKinds = ['taxonomy', 'term', 'sitemap', '404']
+
+[outputs]
+home = ['html']
+section = ['html']
+
+[markup.highlight]
+noClasses = false
+
+[markup.goldmark.parser]
+wrapStandAloneImageWithinParagraph = false
+[markup.goldmark.parser.attribute]
+block = true
+
+[markup.goldmark.extensions.passthrough]
+enable = true
+[markup.goldmark.extensions.passthrough.delimiters]
+block = [['$$', '$$']]
+inline = [['$', '$']]

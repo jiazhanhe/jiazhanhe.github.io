@@ -1,0 +1,58 @@
+{{- if partial "visible.html" . -}}
+{{- $sections := slice -}}
+{{- range slice "about" "research" "writing" -}}
+  {{- with site.GetPage . -}}
+    {{- if partial "visible.html" . }}{{ $sections = $sections | append . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $writing := site.GetPage "writing" -}}
+{{- $hasFeed := and $writing $writing.RegularPages -}}
+<!doctype html>
+<html lang="{{ .Params.language | default `en` }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>{{ if .IsHome }}{{ site.Title }} · Research and writing{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+  {{ partial "theme.html" . }}
+  <link rel="stylesheet" href="/style.css">
+  {{ if $hasFeed }}<link rel="alternate" type="application/rss+xml" title="{{ site.Title }} · Writing" href="/writing/index.xml">{{ end }}
+</head>
+<body class="{{ if .IsPage }}reading{{ else }}index{{ end }}">
+  <header class="mast" lang="en">
+    <a class="signature" href="{{ partial `url.html` site.Home }}">
+      <svg viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 30C5 23 13 26 16 14C18 4 25 2 31 7S33 20 39 25M2 35C8 26 16 31 20 15C22 7 28 7 29 15S36 28 40 30M6 38C15 30 19 36 24 19C26 13 25 27 39 35M13 40C20 36 23 35 26 28C29 34 34 35 37 39M20 41Q25 38 27 35Q29 38 34 41M3 21C12 19 11 10 17 4M34 4Q37 7 39 18"/>
+      </svg>
+      {{ if .IsHome }}<h1>{{ site.Title }}</h1>{{ else }}{{ site.Title }}{{ end }}
+    </a>
+    {{ if or .IsPage $sections }}
+      <nav aria-label="Main">
+        {{ if .IsPage }}
+          <a href="{{ partial `url.html` .CurrentSection }}">All {{ .Section }}</a>
+        {{ else }}
+          {{ range $sections }}
+            <a href="{{ partial `url.html` . }}"{{ if eq . $ }} aria-current="page"{{ end }}>{{ .Title }}</a>
+          {{ end }}
+        {{ end }}
+      </nav>
+    {{ end }}
+    <button id="theme-toggle" type="button" role="switch" aria-label="Dark mode" hidden>
+      <span class="theme-track" aria-hidden="true">
+        <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor">
+          <g class="sun">
+            <circle cx="10" cy="10" r="4"/>
+            <path d="M10 1.8v1.7M10 16.5v1.7M1.8 10h1.7M16.5 10h1.7M4.2 4.2l1.2 1.2m9.2 9.2 1.2 1.2M4.2 15.8l1.2-1.2m9.2-9.2 1.2-1.2" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"/>
+          </g>
+          <path class="moon" d="M8 2.3a8 8 0 1 0 9.7 9.9A7.3 7.3 0 0 1 8 2.3Z"/>
+        </svg>
+      </span>
+    </button>
+  </header>
+  <main>{{ block "main" . }}{{ end }}</main>
+  {{ if $hasFeed }}<footer lang="en"><a href="/writing/index.xml">RSS feed</a></footer>{{ end }}
+</body>
+</html>
+{{- end -}}

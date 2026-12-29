@@ -1,0 +1,10 @@
+{{- $asset := .Page.Resources.Get .Destination -}}
+{{- if .IsBlock -}}
+  <figure{{ if in (split (.Attributes.class | default "") " ") "wide" }} class="wide"{{ end }}>
+  <a href="{{ .Destination }}">
+{{- end -}}
+<img src="{{ .Destination }}" alt="{{ .PlainText }}"{{ with $asset }}{{ if not (strings.HasSuffix .Name ".svg") }} width="{{ .Width }}" height="{{ .Height }}"{{ end }}{{ end }}>
+{{- if .IsBlock -}}
+  </a>{{ with .Title }}<figcaption>{{ . }}</figcaption>{{ end }}
+  </figure>
+{{- end -}}

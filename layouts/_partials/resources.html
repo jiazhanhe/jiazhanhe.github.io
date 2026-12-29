@@ -1,0 +1,29 @@
+{{- $compact := .compact -}}
+{{- $list := .list -}}
+{{- with .page -}}
+  {{- $paper := eq .Params.category "publications" -}}
+  <div class="resources{{ if not $compact }} citation{{ end }}">
+    {{ if $paper }}
+      {{ $authors := .Params.authors | default (slice site.Title) }}
+      {{ if not (reflect.IsSlice $authors) }}{{ $authors = slice $authors }}{{ end }}
+      {{ $self := .Params.my_name | default site.Title }}
+      {{ $fold := and (or $list $compact) (gt (len $authors) 8) }}
+      <div class="authors">
+        {{ if $fold }}<details><summary>{{ index $authors 0 }} et al. · {{ len $authors }} authors</summary>{{ end }}
+        {{- range $i, $author := $authors -}}
+          {{- if $i }}, {{ end -}}
+          {{- if and (not $compact) (eq $author $self) }}<strong>{{ $author }}</strong>{{ else }}{{ $author }}{{ end -}}
+        {{- end -}}
+        {{ if $fold }}</details>{{ end }}
+      </div>
+      {{ if not $compact }}{{ with .Params.author_note }}<div class="credit">{{ . }}</div>{{ end }}{{ end }}
+    {{ end }}
+    {{ with .Params.journal }}
+      <div class="venue"><em>{{ . }}</em>{{ with $.page.Params.volume }}, {{ . }}{{ end }}{{ with $.page.Params.issue }}({{ . }}){{ end }}{{ with $.page.Params.pages }}, {{ . }}{{ end }}</div>
+    {{ else }}
+      {{ with .Params.venue }}<div class="venue">{{ . }}</div>{{ end }}
+    {{ end }}
+    {{ with .Params.role }}<div class="credit">{{ . }}</div>{{ end }}
+    {{ partial "links.html" . }}
+  </div>
+{{- end -}}

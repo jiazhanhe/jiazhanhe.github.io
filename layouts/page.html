@@ -1,0 +1,20 @@
+{{ define "main" }}
+  <article>
+    <header class="opening">
+      <h1>{{ .Title }}</h1>
+      <div class="meta" lang="en">
+        {{ if .Draft }}<strong>Draft</strong> · {{ end }}<time datetime="{{ .Date.Format `2006-01-02` }}">{{ .Date.Format "January 2, 2006" }}</time>
+        {{ if eq .Section "writing" }} · {{ .Params.category | default "Note" }} · {{ .ReadingTime }} min read{{ end }}
+      </div>
+      {{ if eq .Section "research" }}{{ partial "resources.html" (dict "page" .) }}{{ end }}
+    </header>
+    {{ if .Params.toc }}<details><summary lang="en">On this page</summary>{{ .TableOfContents }}</details>{{ end }}
+    <div class="prose">{{ .Content }}</div>
+  </article>
+  <nav class="after" aria-label="Continue reading" lang="en">
+    <a href="{{ partial `url.html` .CurrentSection }}">All {{ .Section }}</a>
+    {{ with or .PrevInSection .NextInSection }}
+      <a href="{{ partial `url.html` . }}" lang="{{ .Params.language | default `en` }}">{{ .Title }}<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h13m-5-5 5 5-5 5"/></svg></a>
+    {{ end }}
+  </nav>
+{{ end }}

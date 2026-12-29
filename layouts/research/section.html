@@ -1,0 +1,35 @@
+{{ define "main" }}
+  {{ $pages := .RegularPages.ByDate.Reverse }}
+  {{ $groups := .Params.groups }}
+  {{ $known := slice }}
+  <div class="research-index">
+    <h1>{{ .Title }}</h1>
+    <nav class="jump" aria-label="Research sections">
+      {{ range $groups }}
+        {{ $known = $known | append .id }}
+        {{ if where $pages "Params.category" .id }}<a href="#{{ .id }}">{{ .label }}</a>{{ end }}
+      {{ end }}
+    </nav>
+    {{ range $pages }}
+      {{ if not (in $known .Params.category) }}{{ errorf "Unknown research category %q in %s" .Params.category .File.Path }}{{ end }}
+    {{ end }}
+    {{ range $groups }}
+      {{ $group := . }}
+      {{ with where $pages "Params.category" .id }}
+        <section aria-labelledby="{{ $group.id }}">
+          <div class="group"><h2 id="{{ $group.id }}">{{ $group.label }}</h2></div>
+          {{ range . }}
+            <article class="work">
+              <time datetime="{{ .Date.Format `2006-01-02` }}">{{ .Params.period | default (.Date.Format "2006") }}</time>
+              <div>
+                <h3><a href="{{ partial `url.html` . }}">{{ if .Draft }}Draft · {{ end }}{{ .Title }}</a></h3>
+                {{ if ne $group.id "publications" }}{{ with .RawSummary }}<p>{{ . }}</p>{{ end }}{{ end }}
+                {{ partial "resources.html" (dict "page" . "list" true) }}
+              </div>
+            </article>
+          {{ end }}
+        </section>
+      {{ end }}
+    {{ end }}
+  </div>
+{{ end }}

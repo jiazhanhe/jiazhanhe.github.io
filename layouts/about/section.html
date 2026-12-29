@@ -1,0 +1,32 @@
+{{ define "main" }}
+  <article class="about">
+    <h1>{{ .Title }}</h1>
+    {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+    {{ with site.Home.Params }}
+      {{ if or .email .github .scholar .cv }}
+        <p class="contacts">
+          {{ with .email }}<a href="mailto:{{ . }}">Email</a>{{ end }}
+          {{ with .scholar }}<a href="{{ . }}">Scholar</a>{{ end }}
+          {{ with .github }}<a href="{{ . }}">GitHub</a>{{ end }}
+          {{ with .cv }}<a href="{{ . }}">CV</a>{{ end }}
+        </p>
+      {{ end }}
+    {{ end }}
+    {{ range slice "experience" "awards" "service" }}
+      {{ $group := . }}
+      {{ with index $.Params . }}
+        <section aria-labelledby="{{ $group }}">
+          <div class="group"><h2 id="{{ $group }}">{{ title $group }}</h2></div>
+          <dl class="events">
+            {{ range . }}
+              <div>
+                <dt>{{ .when }}</dt>
+                <dd>{{ with .url }}<a href="{{ . }}">{{ end }}{{ .title }}{{ if .url }}</a>{{ end }}{{ with .detail }}<small>{{ . }}</small>{{ end }}</dd>
+              </div>
+            {{ end }}
+          </dl>
+        </section>
+      {{ end }}
+    {{ end }}
+  </article>
+{{ end }}

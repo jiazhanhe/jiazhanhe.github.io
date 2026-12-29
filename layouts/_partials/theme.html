@@ -1,0 +1,45 @@
+<script>
+  (() => {
+    const key = 'jia-theme';
+    const root = document.documentElement;
+    const system = matchMedia('(prefers-color-scheme: dark)');
+    let preference, toggle;
+
+    function apply() {
+      const dark = preference ? preference === 'dark' : system.matches;
+      root.dataset.theme = dark ? 'dark' : 'light';
+      if (toggle) {
+        toggle.setAttribute('aria-checked', String(dark));
+        toggle.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+      }
+    }
+
+    function restore() {
+      try {
+        const saved = localStorage.getItem(key);
+        preference = saved === 'light' || saved === 'dark' ? saved : null;
+      } catch { /* Storage can be blocked; the switch still works here. */ }
+      apply();
+    }
+
+    // Resolve the theme before the first stylesheet paints.
+    restore();
+    system.addEventListener('change', apply);
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) restore();
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) restore();
+    });
+    document.addEventListener('DOMContentLoaded', () => {
+      toggle = document.getElementById('theme-toggle');
+      apply();
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        preference = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        apply();
+        try { localStorage.setItem(key, preference); } catch { /* Local only. */ }
+      });
+    });
+  })();
+</script>

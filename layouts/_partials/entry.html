@@ -1,0 +1,22 @@
+{{ $home := .home }}
+{{ with .page }}
+{{ $language := .Params.language | default "en" }}
+{{ if eq .Section "research" }}
+  <article class="work">
+    <time datetime="{{ .Date.Format `2006-01-02` }}">{{ .Date.Format "2006" }}</time>
+    <div>
+      {{ if $home }}<h3>{{ else }}<h2>{{ end }}
+        <a lang="{{ $language }}" href="{{ partial `url.html` . }}">{{ if .Draft }}Draft · {{ end }}{{ .Title }}</a>
+      {{ if $home }}</h3>{{ else }}</h2>{{ end }}
+      {{ with .RawSummary }}<p>{{ . }}</p>{{ end }}
+      {{ partial "resources.html" (dict "page" . "compact" true) }}
+    </div>
+  </article>
+{{ else }}
+  <p class="post">
+    <time datetime="{{ .Date.Format `2006-01-02` }}">{{ .Date.Format "Jan 2006" }}</time>
+    <a lang="{{ $language }}" href="{{ partial `url.html` . }}">{{ if .Draft }}Draft · {{ end }}{{ .Title }}</a>
+    <small>{{ if strings.HasPrefix $language "zh" }}<span lang="zh-Hans">中文</span> · {{ end }}{{ .Params.category | default "Note" }}</small>
+  </p>
+{{ end }}
+{{ end }}

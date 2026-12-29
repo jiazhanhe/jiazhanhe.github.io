@@ -1,0 +1,2 @@
+{{- /* Double-clickable local preview vs. clean, permanent web URLs. */ -}}
+{{- return (cond (eq hugo.Environment "offline") (print .RelPermalink "index.html") .RelPermalink) -}}

@@ -1,0 +1,32 @@
+{{- $labels := dict "doi" "DOI" "publisher" "Journal website" "researchgate" "ResearchGate" "github" "GitHub" "paper" "Full text" "data" "Data" "code" "Source code" "bibtex" "BibTeX" -}}
+{{- $links := slice -}}
+{{- range slice "doi" "publisher" "researchgate" "github" "paper" "code" "data" "bibtex" -}}
+  {{- $key := . -}}
+  {{- with index $.Params $key -}}
+    {{- $label := index $labels $key -}}
+    {{- $href := . -}}
+    {{- if eq $key "doi" -}}
+      {{- $id := replaceRE `(?i)^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)` "" $href -}}
+      {{- if not (findRE `^10\.[0-9]{4,9}/\S+$` $id) }}{{ errorf "Invalid DOI in %s" $.File.Path }}{{ end -}}
+      {{- $href = printf "https://doi.org/%s" $id -}}
+    {{- else if and (eq $key "researchgate") (eq $href "search") -}}
+      {{- if not $.Params.doi }}{{ errorf "ResearchGate search requires a DOI in %s" $.File.Path }}{{ end -}}
+      {{- $href = printf "https://www.researchgate.net/search/publication?q=%s" (querify "q" $.Params.doi | strings.TrimPrefix "q=") -}}
+      {{- $label = "Search ResearchGate" -}}
+    {{- else if not (urls.Parse $href).IsAbs -}}
+      {{- with $.Resources.Get $href }}{{ $href = .RelPermalink }}{{ else }}{{ errorf "Missing %s attachment %q in %s" $key $href $.File.Path }}{{ end -}}
+    {{- else if ne (urls.Parse $href).Scheme "https" -}}
+      {{- errorf "Use an HTTPS link for %s in %s" $key $.File.Path -}}
+    {{- end -}}
+    {{- $links = $links | append (dict "key" $key "label" $label "href" $href) -}}
+  {{- end -}}
+{{- end -}}
+{{ with $links }}
+  <div class="resource-links">
+    {{ range . }}
+      <a href="{{ .href }}" aria-label="{{ .label }}: {{ $.Title }}" data-label="{{ .label }}"{{ if eq .key "bibtex" }} download{{ end }}>
+        {{ partial "icon.html" .key }}
+      </a>
+    {{ end }}
+  </div>
+{{ end }}

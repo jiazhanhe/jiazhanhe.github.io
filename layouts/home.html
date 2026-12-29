@@ -1,0 +1,27 @@
+{{ define "main" }}
+  {{ with .Content }}<div class="intro">{{ . }}</div>{{ end }}
+  {{ if or .Params.email .Params.scholar .Params.github }}
+    <p class="contacts">
+      {{ with .Params.email }}<a href="mailto:{{ . }}">Email</a>{{ end }}
+      {{ with .Params.scholar }}<a href="{{ . }}">Scholar</a>{{ end }}
+      {{ with .Params.github }}<a href="{{ . }}">GitHub</a>{{ end }}
+    </p>
+  {{ end }}
+  {{ range slice "research" "writing" }}
+    {{ $section := site.GetPage . }}
+    {{ $pages := where site.RegularPages "Section" . }}
+    {{ $pages = $pages.ByDate.Reverse }}
+    {{ if eq . "research" }}
+      {{ $pages = where (where $pages "Params.featured" true) "Params.category" "publications" }}
+    {{ end }}
+    {{ if $pages }}
+      <section class="{{ . }}" aria-labelledby="{{ . }}">
+        <div class="group">
+          <h2 id="{{ . }}">{{ if eq . "research" }}Selected research{{ else }}Latest writing{{ end }}</h2>
+          <a href="{{ partial `url.html` $section }}">All {{ . }}<svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 6h13m-5-5 5 5-5 5"/></svg></a>
+        </div>
+        {{ range first 3 $pages }}{{ partial "entry.html" (dict "page" . "home" true) }}{{ end }}
+      </section>
+    {{ end }}
+  {{ end }}
+{{ end }}

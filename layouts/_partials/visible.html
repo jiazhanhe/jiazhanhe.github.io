@@ -1,0 +1,9 @@
+{{- $visible := true -}}
+{{- if .IsSection -}}
+  {{- if eq .Section "about" -}}
+    {{- $visible = or (strings.TrimSpace .RawContent) .Params.experience .Params.awards .Params.service site.Home.Params.cv -}}
+  {{- else -}}
+    {{- $visible = gt (len .RegularPages) 0 -}}
+  {{- end -}}
+{{- end -}}
+{{- return (not (not $visible)) -}}

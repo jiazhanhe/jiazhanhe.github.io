@@ -1,0 +1,8 @@
+{{ define "main" }}
+  <section class="{{ .Section }} archive">
+    <div class="group"><h1>{{ .Title }}</h1></div>
+    {{ range .RegularPages.ByDate.Reverse }}
+      {{ partial "entry.html" (dict "page" . "home" false) }}
+    {{ end }}
+  </section>
+{{ end }}
